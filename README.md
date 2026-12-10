@@ -81,3 +81,24 @@ curl.exe -i -X DELETE http://127.0.0.1:8000/products/1
 - `app/routes/products.py`: product, search, category, and stock HTTP routes.
 - `requirements.txt`: runtime dependencies.
 - `.gitignore`: generated database, virtual environment, and Python cache exclusions.
+
+## Automated tests
+
+Install the test dependencies in the active virtual environment:
+
+```powershell
+python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
+```
+
+Run the API test suite from the project root:
+
+```powershell
+python -m pytest -v
+```
+
+The tests use FastAPI's `TestClient` and create a separate SQLite database in a temporary directory for each test. They override the API's `get_db` dependency and bypass the production startup lifespan, so they neither seed nor write to `products.db`. The fixture also checks that each request-scoped SQLAlchemy session is closed and removes its temporary database resources afterward.
+
+## Continuous Integration
+
+The GitHub Actions workflow is `.github/workflows/ci.yml`. It runs on pushes to `main` and on pull requests targeting `main`. GitHub checks out the code, installs Python 3.12, installs application and test dependencies, then runs `python -m pytest -v`. A failing test makes the workflow check fail; all tests passing makes it succeed. No deployment or Docker steps are configured.
