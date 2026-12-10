@@ -28,6 +28,7 @@ def read_products(
 
 
 # Keep the static /search path before /{product_id} so it is not parsed as an ID.
+
 @router.get("/search", response_model=ProductPage)
 def search_products(
     db: DbSession,
@@ -35,8 +36,23 @@ def search_products(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),
 ) -> ProductPage:
-    rows, total = crud.find_products(db, name=name.strip(), offset=(page - 1) * page_size, limit=page_size)
+    clean_name = name.strip()
+
+    if not clean_name:
+        raise HTTPException(
+            status_code=422,
+            detail="Search name must not be blank",
+        )
+
+    rows, total = crud.find_products(
+        db,
+        name=clean_name,
+        offset=(page - 1) * page_size,
+        limit=page_size,
+    )
+
     return _page(rows, total, page, page_size)
+
 
 
 @router.get("/category/{category}", response_model=ProductPage)
